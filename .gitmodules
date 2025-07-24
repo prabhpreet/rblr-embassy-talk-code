@@ -1,0 +1,6 @@
+[submodule "esp-hal"]
+	path = esp-hal
+	url = https://github.com/esp-rs/esp-hal.git
+[submodule "embassy"]
+	path = embassy
+	url = https://github.com/embassy-rs/embassy.git
