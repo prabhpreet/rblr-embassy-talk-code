@@ -9,7 +9,7 @@
 use esp_hal::clock::CpuClock;
 use esp_hal::main;
 use esp_hal::time::{Duration, Instant};
-use esp_println::{print, println};
+use esp_println::print;
 
 #[panic_handler]
 fn panic(_: &core::panic::PanicInfo) -> ! {
@@ -49,7 +49,7 @@ fn main() -> ! {
         );
 
         output_pins.iter_mut().for_each(|p| {
-            let _ = p.set_low();
+            p.set_low();
         });
         (input_pin, output_pins)
     };
