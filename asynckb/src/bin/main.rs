@@ -20,22 +20,40 @@ fn panic(_: &core::panic::PanicInfo) -> ! {
 // For more information see: <https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/system/app_image_format.html#application-description>
 esp_bootloader_esp_idf::esp_app_desc!();
 
-#[esp_hal_embassy::main]
-async fn main(spawner: Spawner) {
-    // generator version: 0.5.0
-
-    let config = esp_hal::Config::default().with_cpu_clock(CpuClock::max());
-    let peripherals = esp_hal::init(config);
-
-    let timer0 = SystemTimer::new(peripherals.SYSTIMER);
-    esp_hal_embassy::init(timer0.alarm0);
-
-    // TODO: Spawn some tasks
-    let _ = spawner;
-
-    loop {
-        Timer::after(Duration::from_secs(1)).await;
+#[doc(hidden)]
+#[doc(hidden)]
+async fn ____embassy_main_task(spawner: Spawner) {
+    {
+        let config = esp_hal::Config::default().with_cpu_clock(CpuClock::max());
+        let peripherals = esp_hal::init(config);
+        let timer0 = SystemTimer::new(peripherals.SYSTIMER);
+        esp_hal_embassy::init(timer0.alarm0);
+        let _ = spawner;
+        loop {
+            Timer::after(Duration::from_secs(1)).await;
+        }
     }
-
-    // for inspiration have a look at the examples at https://github.com/esp-rs/esp-hal/tree/esp-hal-v1.0.0-rc.0/examples/src/bin
+}
+#[doc(hidden)]
+fn __embassy_main(spawner: Spawner) -> ::embassy_executor::SpawnToken<impl Sized> {
+    const POOL_SIZE: usize = 1;
+    static POOL: ::embassy_executor::_export::TaskPoolRef =
+        ::embassy_executor::_export::TaskPoolRef::new();
+    unsafe {
+        POOL.get::<_, POOL_SIZE>()
+            ._spawn_async_fn(move || ____embassy_main_task(spawner))
+    }
+}
+#[doc(hidden)]
+unsafe fn __make_static<T>(t: &mut T) -> &'static mut T {
+    ::core::mem::transmute(t)
+}
+#[allow(non_snake_case)]
+#[export_name = "main"]
+pub fn __risc_v_rt__main() -> ! {
+    let mut executor = ::esp_hal_embassy::Executor::new();
+    let executor = unsafe { __make_static(&mut executor) };
+    executor.run(|spawner| {
+        spawner.must_spawn(__embassy_main(spawner));
+    })
 }
