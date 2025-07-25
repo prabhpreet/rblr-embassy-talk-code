@@ -6,13 +6,9 @@
     holding buffers for the duration of a data transfer."
 )]
 
-use core::sync::atomic::AtomicU8;
-
 use embassy_executor::Spawner;
-use embassy_time::{Duration, Timer};
 use esp_hal::clock::CpuClock;
 use esp_hal::timer::systimer::SystemTimer;
-use static_cell::StaticCell;
 
 #[panic_handler]
 fn panic(_: &core::panic::PanicInfo) -> ! {
@@ -36,14 +32,6 @@ type EventSender<'a> = embassy_sync::channel::Sender<
     PrintEvent,
     10,
 >;
-type EventReciever<'a> = embassy_sync::channel::Receiver<
-    'a,
-    embassy_sync::blocking_mutex::raw::NoopRawMutex,
-    PrintEvent,
-    10,
->;
-
-struct OutputCtx {}
 
 static INPUT: static_cell::StaticCell<esp_hal::gpio::Input> = static_cell::StaticCell::new();
 static OUTPUTS: static_cell::StaticCell<[esp_hal::gpio::Output; 2]> =
@@ -92,7 +80,7 @@ async fn main(spawner: Spawner) {
 
     let output_pins = OUTPUTS.init(output_pins);
 
-    static CURRENT_OUTPUT_PIN: AtomicU8 = core::sync::atomic::AtomicU8::new(0);
+    static CURRENT_OUTPUT_PIN: core::sync::atomic::AtomicU8 = core::sync::atomic::AtomicU8::new(0);
 
     let channel = CHANNEL.take();
 
