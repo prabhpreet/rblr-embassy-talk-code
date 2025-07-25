@@ -131,6 +131,7 @@ fn main() -> ! {
             }
             _ => {}
         }
+        esp_hal::riscv::asm::wfi();
     }
 }
 
