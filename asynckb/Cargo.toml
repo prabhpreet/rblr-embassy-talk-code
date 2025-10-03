@@ -5,9 +5,10 @@ rust-version = "1.86"
 version = "0.1.0"
 
 [dependencies]
-embassy-executor = {version="0.9.1", features=["arch-spin", "executor-thread", "trace"]}
-embassy-sync = "0.7.2"
-embassy-time = {version=  "0.5.0", features= ["std"] }
+embassy-executor = {path="../embassy/embassy-executor", features=["arch-spin", "executor-thread", "trace"]}
+embassy-sync = { path="../embassy/embassy-sync" }
+embassy-time = { path="../embassy/embassy-time", features= ["std"] }
+
 static_cell = "2.1.1"
 
 
